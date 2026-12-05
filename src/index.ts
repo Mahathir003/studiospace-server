@@ -7,6 +7,7 @@ import { toNodeHandler } from "better-auth/node";
 import { client } from "./db";
 import { auth } from "./auth";
 import studiosRouter from "./routes/studios";
+import bookingsRouter from "./routes/bookings";
 
 dotenv.config();
 
@@ -59,6 +60,7 @@ app.post("/api/logout", (_req: Request, res: Response) => {
 
 // Routes
 app.use("/api/studios", studiosRouter);
+app.use("/api/bookings", bookingsRouter);
 
 async function bootstrap() {
   try {
