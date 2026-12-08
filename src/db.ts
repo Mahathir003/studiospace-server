@@ -1,7 +1,11 @@
+import dns from "node:dns";
 import { MongoClient, ServerApiVersion } from "mongodb";
 import dotenv from "dotenv";
 
 dotenv.config();
+
+// Bypass local ISP DNS SRV blocks by resolving MongoDB Atlas via Google/Cloudflare DNS
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 const uri = process.env.MONGODB_URI as string;
 
