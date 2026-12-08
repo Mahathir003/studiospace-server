@@ -101,7 +101,7 @@ router.post("/", verifyToken, async (req: AuthRequest, res: Response) => {
 // PATCH update booking status (e.g., Cancel a Pending booking)
 router.patch("/:id", verifyToken, async (req: AuthRequest, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const { status } = req.body;
 
     if (!ObjectId.isValid(id)) {

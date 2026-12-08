@@ -40,7 +40,7 @@ router.get("/", async (req: Request, res: Response) => {
 // GET single studio by ID
 router.get("/:id", async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     if (!ObjectId.isValid(id)) {
       return res.status(400).json({ message: "Invalid studio ID" });
     }
@@ -84,7 +84,7 @@ router.post("/", verifyToken, async (req: AuthRequest, res: Response) => {
 // PATCH update an existing studio (Protected with verifyToken)
 router.patch("/:id", verifyToken, async (req: AuthRequest, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     if (!ObjectId.isValid(id)) {
       return res.status(400).json({ message: "Invalid studio ID" });
     }
@@ -119,7 +119,7 @@ router.patch("/:id", verifyToken, async (req: AuthRequest, res: Response) => {
 // DELETE a studio (Protected with verifyToken)
 router.delete("/:id", verifyToken, async (req: AuthRequest, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     if (!ObjectId.isValid(id)) {
       return res.status(400).json({ message: "Invalid studio ID" });
     }
