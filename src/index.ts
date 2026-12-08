@@ -1,26 +1,49 @@
-import express, { Request, Response } from "express";
+import dotenv from "dotenv";
+dotenv.config();
+
+import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
-import dotenv from "dotenv";
 import { toNodeHandler } from "better-auth/node";
 import { client } from "./db";
 import { auth } from "./auth";
 import studiosRouter from "./routes/studios";
 import bookingsRouter from "./routes/bookings";
 
-dotenv.config();
-
 const app = express();
 const port = process.env.PORT || 5000;
 
 app.use(
   cors({
-    origin: [process.env.CLIENT_URL || "http://localhost:3000"],
+    origin: ["http://localhost:3000", process.env.CLIENT_URL || ""].filter(
+      Boolean,
+    ),
     credentials: true,
   }),
 );
 
+// Ensure MongoDB is connected before handling any request (serverless-safe)
+let isConnected = false;
+async function ensureDBConnected() {
+  if (!isConnected) {
+    await client.connect();
+    isConnected = true;
+    console.log("Connected to MongoDB Atlas successfully");
+  }
+}
+
+app.use(async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    await ensureDBConnected();
+    next();
+  } catch (error) {
+    console.error("MongoDB connection error:", error);
+    res.status(500).json({ message: "Database connection failed" });
+  }
+});
+
+// Better-Auth handler MUST stay before express.json()
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());
@@ -34,6 +57,10 @@ const cookieOptions = {
     | "lax",
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
+
+app.get("/", (_req: Request, res: Response) => {
+  res.send({ status: "ok", message: "StudioSpace API is running" });
+});
 
 app.post("/api/jwt", (req: Request, res: Response) => {
   const { email, name } = req.body;
@@ -62,21 +89,17 @@ app.post("/api/logout", (_req: Request, res: Response) => {
 app.use("/api/studios", studiosRouter);
 app.use("/api/bookings", bookingsRouter);
 
-async function bootstrap() {
-  try {
-    await client.connect();
-    console.log("Connected to MongoDB Atlas successfully");
-
-    app.get("/", (_req: Request, res: Response) => {
-      res.send({ status: "ok", message: "StudioSpace API is running" });
+// Only run app.listen locally; Vercel handles requests via exported `app`
+if (!process.env.VERCEL) {
+  ensureDBConnected()
+    .then(() => {
+      app.listen(port, () => {
+        console.log(`Server running on http://localhost:${port}`);
+      });
+    })
+    .catch((error) => {
+      console.error("Failed to start server:", error);
     });
-
-    app.listen(port, () => {
-      console.log(`Server running on http://localhost:${port}`);
-    });
-  } catch (error) {
-    console.error("Failed to start server:", error);
-  }
 }
 
-bootstrap();
+export default app;
