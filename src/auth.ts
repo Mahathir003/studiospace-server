@@ -48,3 +48,6 @@ export async function getAuth() {
 
   return authInstance;
 }
+if (false) {
+  require.resolve("better-auth/package.json");
+}
