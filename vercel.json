@@ -1,7 +1,7 @@
 {
   "functions": {
     "src/index.ts": {
-      "includeFiles": "node_modules/better-auth/**"
+      "includeFiles": "node_modules/**"
     }
   }
 }
