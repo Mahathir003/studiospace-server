@@ -27,6 +27,9 @@ export async function getAuth() {
       emailAndPassword: {
         enabled: true,
       },
+      account: {
+        storeStateStrategy: "database",
+      },
       socialProviders: {
         google: {
           clientId: process.env.GOOGLE_CLIENT_ID as string,
@@ -35,9 +38,11 @@ export async function getAuth() {
       },
       trustedOrigins: [
         "http://localhost:3000",
+        "https://studiospace-client-blush.vercel.app",
         process.env.CLIENT_URL || "",
       ].filter(Boolean),
       advanced: {
+        useSecureCookies: process.env.NODE_ENV === "production",
         defaultCookieAttributes: {
           sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
           secure: process.env.NODE_ENV === "production",
@@ -47,7 +52,4 @@ export async function getAuth() {
   }
 
   return authInstance;
-}
-if (false) {
-  require.resolve("better-auth/package.json");
 }
