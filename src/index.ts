@@ -5,14 +5,20 @@ import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
-import { toNodeHandler } from "better-auth/node";
 import { client } from "./db";
-import { auth } from "./auth";
+import { getAuth } from "./auth";
 import studiosRouter from "./routes/studios";
 import bookingsRouter from "./routes/bookings";
 
 const app = express();
 const port = process.env.PORT || 5000;
+
+// Preserve native runtime ESM import() in CommonJS TypeScript output
+const dynamicImport = new Function("specifier", "return import(specifier)") as <
+  T,
+>(
+  specifier: string,
+) => Promise<T>;
 
 app.use(
   cors({
@@ -44,7 +50,27 @@ app.use(async (_req: Request, res: Response, next: NextFunction) => {
 });
 
 // Better-Auth handler MUST stay before express.json()
-app.all("/api/auth/*splat", toNodeHandler(auth));
+let cachedAuthHandler: ((req: Request, res: Response) => Promise<void>) | null =
+  null;
+
+app.all(
+  "/api/auth/*splat",
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      if (!cachedAuthHandler) {
+        const { toNodeHandler } =
+          await dynamicImport<typeof import("better-auth/node")>(
+            "better-auth/node",
+          );
+        const auth = await getAuth();
+        cachedAuthHandler = toNodeHandler(auth);
+      }
+      return cachedAuthHandler(req, res);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 app.use(express.json());
 app.use(cookieParser());
