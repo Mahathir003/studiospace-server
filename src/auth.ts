@@ -20,9 +20,13 @@ export async function getAuth() {
       typeof import("better-auth/adapters/mongodb")
     >("better-auth/adapters/mongodb");
 
+    const clientUrl =
+      process.env.CLIENT_URL || "https://studiospace-client-blush.vercel.app";
+    const isProd = process.env.NODE_ENV === "production";
+
     authInstance = betterAuth({
       database: mongodbAdapter(db),
-      baseURL: process.env.BETTER_AUTH_URL || "http://localhost:5000",
+      baseURL: isProd ? clientUrl : "http://localhost:3000",
       secret: process.env.BETTER_AUTH_SECRET,
       emailAndPassword: {
         enabled: true,
@@ -38,14 +42,19 @@ export async function getAuth() {
       },
       trustedOrigins: [
         "http://localhost:3000",
+        "http://localhost:5000",
         "https://studiospace-client-blush.vercel.app",
-        process.env.CLIENT_URL || "",
+        "https://studiospace-server-weld.vercel.app",
+        clientUrl,
       ].filter(Boolean),
+      onAPIError: {
+        errorURL: `${clientUrl}/login`,
+      },
       advanced: {
-        useSecureCookies: process.env.NODE_ENV === "production",
+        useSecureCookies: isProd,
         defaultCookieAttributes: {
-          sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          secure: isProd,
         },
       },
     });
