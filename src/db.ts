@@ -22,4 +22,3 @@ export const client = new MongoClient(uri, {
 export const db = client.db(process.env.DB_NAME || "studiospaceDB");
 export const studiosCollection = db.collection("studios");
 export const bookingsCollection = db.collection("bookings");
-export const wishlistsCollection = db.collection("wishlists");
