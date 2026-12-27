@@ -42,9 +42,8 @@ export async function getAuth() {
 
     authInstance = betterAuth({
       database: mongodbAdapter(db),
-      baseURL: isProd
-        ? process.env.BETTER_AUTH_URL || clientUrl
-        : "http://localhost:3000",
+      // Always use the client proxy URL so OAuth state & session cookies stay first-party
+      baseURL: isProd ? clientUrl : "http://localhost:3000",
       secret: process.env.BETTER_AUTH_SECRET,
       emailAndPassword: {
         enabled: true,
